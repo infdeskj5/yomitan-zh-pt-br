@@ -1,0 +1,11 @@
+{
+  "$schema": "./corrections.schema.json",
+  "corrections": [
+    {
+      "action": "remove",
+      "word": "阿根廷",
+      "wrong": "Japão",
+      "note": "阿根廷 é Argentina, não Japão."
+    }
+  ]
+}

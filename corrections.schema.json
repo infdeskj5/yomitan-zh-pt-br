@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["corrections"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "corrections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["action", "word", "wrong"],
+        "additionalProperties": false,
+        "properties": {
+          "action": { "enum": ["remove", "replace"], "description": "remove = apaga a definição; replace = troca por \"right\"" },
+          "word": { "type": "string", "minLength": 1, "description": "Palavra em chinês (simplificado ou tradicional)" },
+          "wrong": { "type": "string", "minLength": 1, "description": "A definição errada, completa, como aparece no dicionário" },
+          "right": { "type": "string", "minLength": 1, "description": "A definição correta (somente com replace)" },
+          "pinyin": { "type": "string", "minLength": 1, "description": "Opcional: limita a correção a uma leitura, ex.: \"xíng\"" },
+          "note": { "type": "string", "description": "Opcional: comentário livre" }
+        },
+        "if": { "properties": { "action": { "const": "replace" } } },
+        "then": { "required": ["right"] },
+        "else": { "not": { "required": ["right"] } }
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+name: Check and release
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # every day, 06:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [corrections.json, 'src/**', package-lock.json, .github/workflows/release.yml]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+      - name: Get information about the last release
+        run: |
+          if [ "$(gh release list --limit 1 --json tagName --jq length)" != 0 ]; then
+            gh release download --pattern build-info.json --dir previous
+            echo "PREVIOUS_BUILD_INFO=previous/build-info.json" >> "$GITHUB_ENV"
+          fi
+
+      - name: Check the Chrome Web Store and convert if needed
+        id: build
+        run: npm run build
+
+      - name: Publish release
+        if: steps.build.outputs.changed == 'true'
+        env:
+          REVISION: ${{ steps.build.outputs.revision }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          gh release create "$REVISION" \
+            build/yomitan-zh-pt-br.zip build/index.json build/build-info.json build/LICENSE-DATA.md \
+            --target "$GITHUB_SHA" --latest \
+            --title "$REVISION (Chinês Já $VERSION)" --notes-file build/notes.md
+
+      # GitHub pauses schedules in public repositories after 60 days without commits.
+      - name: Keep the daily schedule active
+        if: github.event_name == 'schedule'
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/enable"
