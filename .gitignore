@@ -2,3 +2,5 @@ node_modules/
 build/
 previous/
 *.crx
+# written here by yomichan-dict-builder
+/index.json

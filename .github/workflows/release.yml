@@ -53,5 +53,5 @@ jobs:
 
       # GitHub pauses schedules in public repositories after 60 days without commits.
       - name: Keep the daily schedule active
-        if: github.event_name == 'schedule'
+        if: github.event_name != 'push'
         run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/enable"
